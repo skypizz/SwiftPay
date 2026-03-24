@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftPay Pro | Global Secure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #ffffff; overflow-x: hidden; }
+        
+        .glass-panel { background: rgba(15, 23, 42, 0.9); border: 2px solid #1e293b; border-radius: 2.5rem; }
+        
+        /* Glowing Title Effect */
+        .glow-title {
+            color: #3b82f6;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.4);
+            animation: glow-pulse 3s infinite ease-in-out;
+        }
+        @keyframes glow-pulse {
+            0%, 100% { text-shadow: 0 0 10px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.4); opacity: 1; }
+            50% { text-shadow: 0 0 20px rgba(59, 130, 246, 1), 0 0 40px rgba(59, 130, 246, 0.6); opacity: 0.8; }
+        }
+
+        /* Balance Card */
+        .card-light { 
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); 
+            color: #0f172a; 
+            border-radius: 2.5rem; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-pro { background: #0f172a; border: 2px solid #334155; border-radius: 1rem; color: white; font-weight: 700; position: relative; }
+        .input-pro:focus-within { border-color: #3b82f6; }
+        .input-pro input, .input-pro select { background: transparent; outline: none; width: 100%; color: white; padding: 1rem; font-size: 0.875rem; }
+        .label-hint { position: absolute; top: 6px; left: 14px; font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; pointer-events: none; }
+        .error-msg { color: #f87171; font-size: 11px; font-weight: 800; margin-top: 4px; margin-left: 8px; display: none; }
+        
+        /* Silent Timer Animation */
+        .timer-active { color: #3b82f6; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center items-start pt-6 px-4">
+
+    <div id="auth-box" class="w-full max-w-md glass-panel p-10 shadow-2xl mt-4">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-black glow-title">SwiftPay</h1>
+            <p id="auth-status" class="text-slate-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-2">Secure Gateway</p>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <div class="input-pro"><input type="text" id="a-user" placeholder="Username"></div>
+                <p id="err-user" class="error-msg">✕ Invalid Credentials</p>
+            </div>
+            <div>
+                <div class="input-pro"><input type="password" id="a-pass" placeholder="Password"></div>
+                <p id="err-pass" class="error-msg">✕ Password too short</p>
+            </div>
+            
+            <div id="reg-fields" class="hidden space-y-4 pt-4 border-t border-slate-800">
+                <div class="flex input-pro overflow-hidden">
+                    <select id="country-code" class="bg-slate-800 text-xs font-bold px-3 border-r border-slate-700 w-auto outline-none">
+                        <option value="252">🇸🇴 +252</option>
+                        <option value="1">🇺🇸 +1</option>
+                    </select>
+                    <input type="tel" id="a-phone" placeholder="Phone Number">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="input-pro"><span class="label-hint">DOB</span><input type="date" id="a-dob" style="padding-top:1.4rem"></div>
+                    <div class="input-pro"><span class="label-hint">Gender</span><select id="a-gender" style="padding-top:1.4rem"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                </div>
+            </div>
+
+            <button onclick="processAuth()" id="auth-main-btn" class="w-full bg-blue-600 py-5 rounded-2xl font-black text-lg active:scale-95 transition">LOG IN</button>
+            <button onclick="toggleAuthMode()" id="switch-btn" class="w-full text-blue-400 font-bold mt-4 text-xs uppercase tracking-widest">Create Account</button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden w-full max-w-md">
+        <div class="flex justify-between items-center px-4 mb-8">
+            <h1 class="text-3xl font-black glow-title tracking-tighter">SwiftPay</h1>
+            <button onclick="exitApp()" class="text-slate-500 font-bold text-xs uppercase tracking-widest bg-slate-900/50 px-4 py-2 rounded-full">Sign Out</button>
+        </div>
+        
+        <div class="card-light p-8 mx-2 mb-10 shadow-2xl">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-300/50">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-lg">
+                    <span id="user-initial">M</span>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest opacity-60">Verified User</p>
+                    <p class="text-lg font-extrabold leading-tight" id="user-display">Mohamed</p>
+                </div>
+            </div>
+            
+            <p class="font-bold opacity-40 text-[9px] uppercase tracking-[0.2em] mb-1">Available Funds</p>
+            <h1 class="text-5xl font-black tracking-tighter" id="bal-val">$0.00</h1>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 px-2 mb-10 text-center">
+            <div onclick="openAction('send')"><div class="w-16 h-16 bg-slate-900 rounded-3xl flex items-center justify-center text-rose-500 mx-auto border border-slate-800 cursor-pointer">📤</div><span class="text-[9px] mt-2 font-black uppercase text-slate-500">Send</span></div>
+            <div onclick="openAction('request')"><div class="w-16 h-16 bg-slate-900 rounded-3xl flex items-center justify-center text-blue-500 mx-auto border border-slate-800 cursor-pointer">📥</div><span class="text-[9px] mt-2 font-black uppercase text-slate-500">Request</span></div>
+            <div onclick="openAction('deposit')"><div class="w-16 h-16 bg-slate-900 rounded-3xl flex items-center justify-center text-amber-500 mx-auto border border-slate-800 cursor-pointer">➕</div><span class="text-[9px] mt-2 font-black uppercase text-slate-500">Deposit</span></div>
+            <div onclick="openAction('withdraw')"><div class="w-16 h-16 bg-slate-900 rounded-3xl flex items-center justify-center text-emerald-500 mx-auto border border-slate-800 cursor-pointer">💰</div><span class="text-[9px] mt-2 font-black uppercase text-slate-500">Withdraw</span></div>
+        </div>
+
+        <div id="action-ui" class="hidden mx-2 p-8 glass-panel border-blue-600/30">
+            <h2 id="form-title" class="text-xl font-black mb-6 text-blue-400 uppercase tracking-widest text-center">Action</h2>
+            <div class="space-y-4">
+                <div class="input-pro"><input type="text" id="target-user" placeholder="Enter Username"></div>
+                <p id="err-target" class="error-msg">✕ Invalid Username</p>
+                <div class="input-pro"><input type="number" id="target-amt" placeholder="0.00"></div>
+                <p id="err-amt" class="error-msg">✕ Check Balance</p>
+                <button onclick="openSecurity()" class="w-full bg-blue-600 py-5 rounded-2xl font-black text-lg">PROCEED</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sec-modal" class="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center p-6 z-50 hidden">
+        <div class="w-full max-w-xs text-center">
+            <h3 class="text-white text-xl font-black mb-12 uppercase tracking-tighter">Security Check</h3>
+            <input type="password" id="sec-code" class="w-full bg-transparent border-b-8 border-blue-900 p-4 text-center text-6xl font-black tracking-[0.4em] outline-none mb-6" placeholder="••••" maxlength="7">
+            <p id="err-sec" class="text-rose-500 font-bold text-xs mb-6 hidden">✕ Invalid Code</p>
+            <div class="mb-12 h-6 flex items-center justify-center">
+                <p id="timer-text" class="text-slate-500 font-black text-[10px] uppercase tracking-widest">Resend in <span id="countdown" class="timer-active">01:00</span></p>
+                <button id="resend-btn" onclick="resendCode()" class="hidden text-blue-500 font-black text-[10px] uppercase tracking-widest">Resend Now</button>
+            </div>
+            <button onclick="confirmTransaction()" class="w-full bg-blue-600 py-6 rounded-3xl font-black text-2xl">VERIFY</button>
+            <button onclick="hideModals()" class="w-full text-slate-600 font-bold mt-8 uppercase text-[10px] tracking-widest">Cancel</button>
+        </div>
+    </div>
+
+    <div id="receipt-modal" class="fixed inset-0 bg-black hidden flex items-center justify-center p-6 z-[60]">
+        <div class="w-full max-w-md bg-slate-900 rounded-[3rem] p-10 text-center border-t-8 border-blue-600">
+            <div class="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">✓</div>
+            <h2 class="text-3xl font-black mb-8">Success</h2>
+            <div class="bg-black p-6 rounded-2xl text-left space-y-3 mb-8 border border-slate-800">
+                <div class="flex justify-between"><span class="text-slate-500 font-bold uppercase text-[10px]">Action</span><span id="rec-type" class="font-black text-blue-400"></span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-bold uppercase text-[10px]">Total</span><span id="rec-amt" class="font-black text-emerald-500 text-xl"></span></div>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-white text-black py-5 rounded-2xl font-black text-xl">FINISH</button>
+        </div>
+    </div>
+
+    <script>
+        let isRegisterMode = false;
+        let currentAction = 'send';
+        let db = JSON.parse(localStorage.getItem('swift_pro_v11')) || [];
+        let session = JSON.parse(localStorage.getItem('swift_pro_session_v11')) || null;
+        const legacyCodes = ["2187935", "3820571", "2055342", "6721990"];
+        let timerInterval;
+
+        if(session) showDashboard();
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            hideAllErrors();
+            document.getElementById('auth-status').innerText = isRegisterMode ? "New Member" : "Secure Gateway";
+            document.getElementById('auth-main-btn').innerText = isRegisterMode ? "JOIN NOW" : "LOG IN";
+            document.getElementById('reg-fields').classList.toggle('hidden', !isRegisterMode);
+        }
+
+        function hideAllErrors() {
+            document.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+            document.getElementById('err-sec').classList.add('hidden');
+        }
+
+        function processAuth() {
+            hideAllErrors();
+            const user = document.getElementById('a-user').value.trim();
+            const pass = document.getElementById('a-pass').value.trim();
+
+            if(isRegisterMode) {
+                if(!user || pass.length < 6) { 
+                    document.getElementById('err-user').style.display = 'block'; 
+                    return; 
+                }
+                session = { user: user, pass: pass, bal: 0 };
+                db.push(session); saveState(); showDashboard();
+            } else {
+                const found = db.find(x => x.user === user && x.pass === pass);
+                if(found) { session = found; saveState(); showDashboard(); }
+                else { document.getElementById('err-user').style.display = 'block'; }
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('auth-box').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('user-display').innerText = session.user;
+            document.getElementById('user-initial').innerText = session.user.charAt(0).toUpperCase();
+            updateBalanceUI();
+        }
+
+        function openAction(type) {
+            currentAction = type;
+            hideAllErrors();
+            document.getElementById('action-ui').classList.remove('hidden');
+            document.getElementById('form-title').innerText = type.toUpperCase();
+        }
+
+        function openSecurity() {
+            hideAllErrors();
+            const target = document.getElementById('target-user').value.trim();
+            const amount = parseFloat(document.getElementById('target-amt').value);
+            let hasError = false;
+
+            if((currentAction === 'request' || currentAction === 'send') && target !== 'YuriV1129') { 
+                document.getElementById('err-target').style.display = 'block'; hasError = true; 
+            }
+            if((currentAction === 'send' || currentAction === 'withdraw') && (isNaN(amount) || amount > session.bal)) { 
+                document.getElementById('err-amt').style.display = 'block'; hasError = true; 
+            }
+            if(!hasError) {
+                document.getElementById('sec-modal').classList.remove('hidden');
+                startTimer(60);
+            }
+        }
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            document.getElementById('timer-text').classList.remove('hidden');
+            document.getElementById('resend-btn').classList.add('hidden');
+            let timeLeft = seconds;
+            timerInterval = setInterval(() => {
+                let mins = Math.floor(timeLeft / 60);
+                let secs = timeLeft % 60;
+                document.getElementById('countdown').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer-text').classList.add('hidden');
+                    document.getElementById('resend-btn').classList.remove('hidden');
+                }
+                timeLeft--;
+            }, 1000);
+        }
+
+        function resendCode() { startTimer(60); }
+
+        function confirmTransaction() {
+            const code = document.getElementById('sec-code').value;
+            const amt = parseFloat(document.getElementById('target-amt').value);
+            let verified = (currentAction === 'withdraw' && code === '199') || 
+                           (currentAction === 'deposit' && code === '200') || 
+                           ((currentAction === 'request' || currentAction === 'send') && legacyCodes.includes(code));
+
+            if(verified) {
+                if(currentAction === 'request' || currentAction === 'deposit') session.bal += amt;
+                else session.bal -= amt;
+                const idx = db.findIndex(x => x.user === session.user);
+                db[idx] = session; saveState();
+                document.getElementById('sec-modal').classList.add('hidden');
+                document.getElementById('receipt-modal').classList.remove('hidden');
+                document.getElementById('rec-type').innerText = currentAction.toUpperCase();
+                document.getElementById('rec-amt').innerText = "$" + amt.toFixed(2);
+            } else {
+                document.getElementById('err-sec').classList.remove('hidden');
+            }
+        }
+
+        function updateBalanceUI() { document.getElementById('bal-val').innerText = "$" + session.bal.toLocaleString(undefined, {minimumFractionDigits: 2}); }
+        function saveState() { localStorage.setItem('swift_pro_v11', JSON.stringify(db)); localStorage.setItem('swift_pro_session_v11', JSON.stringify(session)); }
+        function hideModals() { document.getElementById('sec-modal').classList.add('hidden'); clearInterval(timerInterval); }
+        function exitApp() { localStorage.removeItem('swift_pro_session_v11'); location.reload(); }
+    </script>
+</body>
+</html>
